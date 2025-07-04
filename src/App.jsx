@@ -1,19 +1,19 @@
-import { useEffect, useState } from 'react'
-import './App.css'
+// import { useEffect, useState } from 'react'
+import {BrowserRouter, Route, Routes} from 'react-router-dom'
+import { Home } from './components/Home'
+import { Shop } from './components/Shop'
 
 function App() {
-  const [message, setMessage] = useState('')
-
-  useEffect(() => {
-    fetch('http://localhost:8080/api/ping')
-      .then( res => res.json())
-      .then( data => setMessage(data.message))
-      .catch( err => setMessage("Error: "+ err.message) )
-  },[])
-
-  return <div>
-    {message || 'Cargando'}
-  </div>
+  return (
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route path='/' element={<Home/>}/>
+          <Route path='/shop' element={<Shop/>}></Route>
+        </Routes>
+      </BrowserRouter>
+    </>
+  )
 }
 
 export default App
