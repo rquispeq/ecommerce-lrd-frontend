@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import ProductImg from '../../assets/images/eight.jpg'
 
 export function LatestProducts() {
@@ -16,7 +17,7 @@ export function LatestProducts() {
                                 />
                             </div>
                             <div className="card-body pt-3">
-                                <a href="">Red Check shirt for Men</a>
+                                <Link to="/product">Red Check shirt for Men</Link>
                                 <div className="price">
                                     $50{" "}
                                     <span className="text-decoration-line-through">

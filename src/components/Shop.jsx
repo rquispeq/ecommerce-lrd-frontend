@@ -2,6 +2,7 @@ import React from "react";
 import { Layout } from "./common/Layout";
 import { Hero } from "./common/Hero";
 import ProductImg from '../assets/images/eight.jpg'
+import { Link } from "react-router-dom";
 
 export function Shop() {
     return (
@@ -10,10 +11,10 @@ export function Shop() {
                 <nav aria-label="breadcrumb" className="py-4">
                     <ol className="breadcrumb">
                         <li className="breadcrumb-item">
-                            <a href="#">Home</a>
+                            <Link to="/">Home</Link>
                         </li>
                         <li className="breadcrumb-item active" aria-current>
-                            <a href="#">Shop</a>
+                            <Link to="/shop">Shop</Link>
                         </li>
                     </ol>
                 </nav>
@@ -83,7 +84,7 @@ export function Shop() {
                                     />
                                 </div>
                                 <div className="card-body pt-3">
-                                    <a href="">Red Check shirt for Men</a>
+                                    <Link to="/product">Red Check shirt for Men</Link>
                                     <div className="price">
                                         $50{" "}
                                         <span className="text-decoration-line-through">
