@@ -1,5 +1,6 @@
 import React, { useContext } from "react"
 import { AdminAuthContext } from "../context/AdminAuth"
+import { Link } from "react-router-dom"
 
 function Sidebar() {
   const { logout } = useContext(AdminAuthContext)
@@ -12,7 +13,7 @@ function Sidebar() {
             <a href="">Dashboard</a>
           </li>
           <li>
-            <a href="">Categories</a>
+            <Link to="/admin/categories">Categories</Link>
           </li>
           <li>
             <a href="">Brands</a>

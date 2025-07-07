@@ -72,7 +72,7 @@ export function Footer() {
                                             width="24"
                                             height="24"
                                             fill="currentColor"
-                                            class="bi bi-cash"
+                                            className="bi bi-cash"
                                             viewBox="0 0 16 16"
                                         >
                                             <path d="M8 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4"></path>
@@ -89,7 +89,7 @@ export function Footer() {
                                             width="24"
                                             height="24"
                                             fill="currentColor"
-                                            class="bi bi-credit-card-2-back"
+                                            className="bi bi-credit-card-2-back"
                                             viewBox="0 0 16 16"
                                         >
                                             <path d="M11 5.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1-.5-.5z"></path>
