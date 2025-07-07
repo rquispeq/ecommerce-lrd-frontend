@@ -5,6 +5,10 @@ import { Shop } from './components/Shop'
 import Product from './components/Product'
 import Cart from './components/Cart'
 import Checkout from './components/Checkout'
+import Login from './components/admin/Login'
+import { ToastContainer } from 'react-toastify'
+import Dashboard from './components/admin/Dashboard'
+import { AdminRequireAuth } from './components/admin/AdminRequireAuth'
 
 function App() {
   return (
@@ -16,8 +20,15 @@ function App() {
           <Route path='/product' element={<Product/>}></Route>
           <Route path='/cart' element={<Cart/>}></Route>
           <Route path='/checkout' element={<Checkout/>}></Route>
+          <Route path='/admin/login' element={<Login/>}></Route>
+          <Route path='/admin/dashboard' element={
+            <AdminRequireAuth>
+              <Dashboard/>
+            </AdminRequireAuth>
+            }></Route>
         </Routes>
       </BrowserRouter>
+      <ToastContainer/>
     </>
   )
 }
