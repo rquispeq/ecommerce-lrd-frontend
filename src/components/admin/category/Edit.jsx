@@ -10,7 +10,6 @@ function Edit() {
   const [disabled, setDisable] = useState(false)
   const navigate = useNavigate()
   const params = useParams()
-  const [, setCategory] = useState([])
   const {
     register,
     handleSubmit,
@@ -29,9 +28,6 @@ function Edit() {
         .then((res) => res.json())
         .then((result) => {
           if (result.status == 200) {
-            // setLoader(false)
-            // setCategories(result.data)
-            setCategory(result.data)
             reset({
               name: result.data.name,
               status: result.data.status,

@@ -11,7 +11,11 @@ import Dashboard from "./components/admin/Dashboard"
 import { AdminRequireAuth } from "./components/admin/AdminRequireAuth"
 import { default as ShowCategory } from "./components/admin/category/Show"
 import { default as CreateCategory } from "./components/admin/category/Create"
-import {default as EditCategory} from "./components/admin/category/Edit"
+import { default as EditCategory } from "./components/admin/category/Edit"
+
+import { default as ShowBrand } from "./components/admin/brand/Show"
+import { default as CreateBrand } from "./components/admin/brand/Create"
+import { default as EditBrand } from "./components/admin/brand/Edit"
 
 function App() {
   return (
@@ -19,11 +23,11 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/shop" element={<Shop />}/>
-          <Route path="/product" element={<Product />}/>
-          <Route path="/cart" element={<Cart />}/>
-          <Route path="/checkout" element={<Checkout />}/>
-          <Route path="/admin/login" element={<Login />}/>
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/product" element={<Product />} />
+          <Route path="/cart" element={<Cart />} />
+          <Route path="/checkout" element={<Checkout />} />
+          <Route path="/admin/login" element={<Login />} />
           <Route
             path="/admin/dashboard"
             element={
@@ -53,6 +57,30 @@ function App() {
             element={
               <AdminRequireAuth>
                 <EditCategory />
+              </AdminRequireAuth>
+            }
+          />
+          <Route
+            path="/admin/brands"
+            element={
+              <AdminRequireAuth>
+                <ShowBrand />
+              </AdminRequireAuth>
+            }
+          />
+          <Route
+            path="/admin/brands/create"
+            element={
+              <AdminRequireAuth>
+                <CreateBrand />
+              </AdminRequireAuth>
+            }
+          />
+          <Route
+            path="/admin/brands/edit/:id"
+            element={
+              <AdminRequireAuth>
+                <EditBrand />
               </AdminRequireAuth>
             }
           />
