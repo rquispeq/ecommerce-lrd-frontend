@@ -11,6 +11,7 @@ function Create({ placeholder }) {
   const [disabled, setDisable] = useState(false)
   const [categories, setCategories] = useState([])
   const [brands, setBrands] = useState([])
+  const [galleryObj, setGalleryObj] = useState([])
   const navigate = useNavigate()
 
   const editor = useRef(null)
@@ -32,7 +33,10 @@ function Create({ placeholder }) {
   } = useForm()
   const saveProduct = async (data) => {
     setDisable(true)
-    const formData = { ...data, description: content }
+
+    const imagesId = galleryObj.map((imageData) => imageData.id)
+
+    const formData = { ...data, description: content, gallery: imagesId }
     console.log(formData)
     try {
       const res = await fetch(`${apiUrl}/products`, {
@@ -62,7 +66,7 @@ function Create({ placeholder }) {
   }
 
   const fetchCategories = async () => {
-    fetch(`${apiUrl}/categories`, {
+    await fetch(`${apiUrl}/categories`, {
       method: "GET",
       headers: {
         "Content-type": "application/json",
@@ -77,7 +81,7 @@ function Create({ placeholder }) {
   }
 
   const fetchBrands = async () => {
-    fetch(`${apiUrl}/brands`, {
+    await fetch(`${apiUrl}/brands`, {
       method: "GET",
       headers: {
         "Content-type": "application/json",
@@ -89,6 +93,34 @@ function Create({ placeholder }) {
       .then((result) => {
         setBrands(result.data)
       })
+  }
+
+  const handleFile = async (e) => {
+    const formData = new FormData()
+    const file = e.target.files[0]
+    formData.append("image", file)
+    setDisable(true)
+
+    const res = await fetch(`${apiUrl}/temp-images`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${adminToken()}`,
+      },
+      body: formData,
+    })
+
+    const result = await res.json()
+
+    setGalleryObj([...galleryObj, result.data])
+
+    e.target.value = ""
+
+    setDisable(false)
+  }
+
+  const handleDeleteImage = (imageId) => {
+    const newGallery = galleryObj.filter((imageData) => imageData.id != imageId)
+    setGalleryObj(newGallery)
   }
 
   useEffect(() => {
@@ -231,7 +263,6 @@ function Create({ placeholder }) {
                       config={config}
                       tabIndex={1}
                       onBlur={(newContent) => setContent(newContent)}
-                      onChange={(newContent) => {}}
                     />
                   </div>
 
@@ -392,11 +423,39 @@ function Create({ placeholder }) {
                       Image
                     </label>
                     <input
+                      onChange={handleFile}
                       type="file"
                       name="image"
                       id="image"
                       className="form-control"
                     />
+                  </div>
+                  <div className="mb-3">
+                    <div className="row">
+                      {galleryObj &&
+                        galleryObj.map((imageData, index) => {
+                          return (
+                            <div className="col-md-3" key={`image-${index}`}>
+                              <div className="card shadow">
+                                <img
+                                  src={imageData.image_url}
+                                  alt=""
+                                  className="w-100"
+                                />
+                                <button
+                                  type="button"
+                                  className="btn btn-danger"
+                                  onClick={() =>
+                                    handleDeleteImage(imageData.id)
+                                  }
+                                >
+                                  Delete
+                                </button>
+                              </div>
+                            </div>
+                          )
+                        })}
+                    </div>
                   </div>
                 </div>
               </div>

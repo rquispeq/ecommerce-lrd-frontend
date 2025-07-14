@@ -27,9 +27,8 @@ function Show() {
         return res.json()
       })
       .then((result) => {
-          setLoader(false)
-          setProducts(result.data)
-
+        setLoader(false)
+        setProducts(result.data)
       })
   }
 
@@ -107,7 +106,15 @@ function Show() {
                             <tr key={`product-${product.id}`}>
                               <td>{product.id}</td>
                               <td>
-                                <img src={product.image_url} alt={product.title} width={70} />
+                                {product.image_url == "" ? (
+                                  <img src="https://placehold.co/50x50" />
+                                ) : (
+                                  <img
+                                    src={product.image_url}
+                                    alt={product.title}
+                                    width={50}
+                                  />
+                                )}
                               </td>
                               <td>{product.title}</td>
                               <td>{product.price}</td>
