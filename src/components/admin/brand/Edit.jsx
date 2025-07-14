@@ -69,7 +69,7 @@ function Edit() {
       <div className="container">
         <div className="row">
           <div className="d-flex justify-content-between mt-5 pb-3">
-            <h4 className="h4 pb-0 mb-0">Brands / Create</h4>
+            <h4 className="h4 pb-0 mb-0">Brands / Edit</h4>
             <Link to="/admin/brands" className="btn btn-primary">
               Back
             </Link>
