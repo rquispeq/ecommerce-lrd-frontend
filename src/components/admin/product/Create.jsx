@@ -11,6 +11,8 @@ function Create({ placeholder }) {
   const [disabled, setDisable] = useState(false)
   const [categories, setCategories] = useState([])
   const [brands, setBrands] = useState([])
+  const [sizes, setSizes] = useState([])
+  const [productSizes, setProductSizes] = useState([])
   const [galleryObj, setGalleryObj] = useState([])
   const navigate = useNavigate()
 
@@ -95,6 +97,24 @@ function Create({ placeholder }) {
       })
   }
 
+  const fetchSizes = async () => {
+    const res = await fetch(`${apiUrl}/sizes`, {
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${adminToken()}`,
+      },
+    })
+    const result = await res.json()
+
+    if (res.ok) {
+      setSizes(result.data)
+    } else {
+      toast.error(result.message || "Something went wrong")
+    }
+  }
+
   const handleFile = async (e) => {
     const formData = new FormData()
     const file = e.target.files[0]
@@ -126,6 +146,7 @@ function Create({ placeholder }) {
   useEffect(() => {
     fetchCategories()
     fetchBrands()
+    fetchSizes()
   }, [])
   return (
     <Layout>
@@ -417,6 +438,41 @@ function Create({ placeholder }) {
                     )}
                   </div>
 
+                  <h3 className="py-3 border-bottom mb">Sizes</h3>
+                  <div className="mb-3">
+                    {sizes &&
+                      sizes.map((size) => (
+                        <div
+                          className="form-check-inline ps-2"
+                          key={`size-${size.id}`}
+                        >
+                          <input
+                            {...register("sizes")}
+                            className="form-check-input"
+                            type="checkbox"
+                            id={`size-${size.id}`}
+                            value={size.id}
+                            checked={productSizes.includes(size.id)}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setProductSizes([...productSizes, size.id])
+                              } else {
+                                setProductSizes(
+                                  productSizes.filter((id) => id !== size.id)
+                                )
+                              }
+                            }}
+                          />
+                          <label
+                            htmlFor={`size-${size.id}`}
+                            className="form-check-label ps-2"
+                          >
+                            {size.name}
+                          </label>
+                        </div>
+                      ))}
+                  </div>
+
                   <h3 className="py-3 border-bottom mb-3">Gallery</h3>
                   <div className="mb-3">
                     <label htmlFor="" className="form-label">
@@ -442,16 +498,14 @@ function Create({ placeholder }) {
                                   alt=""
                                   className="w-100"
                                 />
-                                <button
-                                  type="button"
-                                  className="btn btn-danger"
-                                  onClick={() =>
-                                    handleDeleteImage(imageData.id)
-                                  }
-                                >
-                                  Delete
-                                </button>
                               </div>
+                              <button
+                                type="button"
+                                className="btn btn-danger mt-3 w-100"
+                                onClick={() => handleDeleteImage(imageData.id)}
+                              >
+                                Delete
+                              </button>
                             </div>
                           )
                         })}

@@ -34,7 +34,7 @@ function Show() {
 
   const deleteProducts = async (id) => {
     if (confirm("Are you sure you want to delete?")) {
-      await fetch(`${apiUrl}/products/${id}`, {
+      const res = await fetch(`${apiUrl}/products/${id}`, {
         method: "DELETE",
         headers: {
           "Content-type": "application/json",
@@ -42,21 +42,16 @@ function Show() {
           Authorization: `Bearer ${adminToken()}`,
         },
       })
-        .then((res) => {
-          if (!res.ok) {
-            throw new Error("Network response was not ok")
-          }
-          return res.json()
-        })
-        .then((result) => {
-          if (result.status == 200) {
-            const newProducts = products.filter((product) => product.id != id)
-            setProducts(newProducts)
-            toast.success(result.message)
-          } else {
-            toast.error(result.message)
-          }
-        })
+      const result = await res.json()
+
+      if (!res.ok) {
+        toast.error(result.message || "Something went wrong")
+        throw new Error("Network response was not ok")
+      }
+
+      const newProducts = products.filter((product) => product.id != id)
+      setProducts(newProducts)
+      toast.success(result.message)
     }
   }
 
