@@ -71,7 +71,6 @@ export function Shop() {
       setSearchParams({}) // Clear search params if no filters are applied
     }
 
-    console.log(params)
     const response = await fetch(`${apiUrl}/get-products?${params}`, {
       method: "GET",
       headers: {
@@ -107,13 +106,10 @@ export function Shop() {
   }
 
   useEffect(() => {
-    console.log(catChecked)
     fetchCategories()
     fetchBrands()
     fetchProducts()
   }, [catChecked, brandChecked])
-
-  console.log("valor inicial categorycheckd", catChecked)
 
   return (
     <Layout>
