@@ -602,7 +602,7 @@ function Edit({ placeholder }) {
               <button
                 disabled={disabled}
                 type="submit"
-                className="btn btn-primary mt-3"
+                className="btn btn-primary my-3"
               >
                 Update
               </button>
