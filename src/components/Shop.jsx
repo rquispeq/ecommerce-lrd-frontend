@@ -191,11 +191,13 @@ export function Shop() {
                   <div className="col-md-4 col-6" key={`product-${product.id}`}>
                     <div className="product card border-0">
                       <div className="card-img">
+                        <Link to={`/product/${product.id}`}>
                         <img
                           src={product.image_url}
                           alt={product.title}
                           className="w-100"
                         />
+                        </Link>
                       </div>
                       <div className="card-body pt-3">
                         <Link to={`/product/${product.id}`}>

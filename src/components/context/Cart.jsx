@@ -15,14 +15,12 @@ export const CartProvider = ({ children }) => {
         return item.product_id == product.id
       })
     } else {
-      console.log("buscando el product con size")
       findProduct = updateCart.find((item) => {
         return item.product_id == product.id && item.size == size
       })
     }
 
     if (findProduct == null) {
-      console.log("registrando el rpoducto en el cart")
       updateCart.push({
         id: `${product.id}-${crypto.randomUUID()}`,
         product_id: product.id,
@@ -60,9 +58,32 @@ export const CartProvider = ({ children }) => {
     return subtotal() + shipping()
   }
 
+  const updateCartItem = (itemId, newQty) => {
+    let updatedCart = [...cart]
+    updatedCart = updatedCart.map( item => 
+      item.id == itemId? {...item, quantity: newQty}: item
+    )
+    setCart(updatedCart)
+    localStorage.setItem("cart", JSON.stringify(updatedCart))
+  }
+
+  const deleteCartItem = (itemId) => {
+    const newCart = cart.filter( item => item.id != itemId)
+    setCart(newCart)
+    localStorage.setItem("cart", JSON.stringify(newCart))
+  }
+
+  const getQty = () => {
+    let qty = 0
+    cart.map(item => 
+      qty+=parseInt(item.quantity)
+    )
+    return qty
+  }
+
   return (
     <CartContext.Provider
-      value={{ cart, setCart, addToCart, grandTotal, shipping, subtotal }}
+      value={{ cart, setCart, addToCart, grandTotal, shipping, subtotal,updateCartItem,deleteCartItem,getQty }}
     >
       {children}
     </CartContext.Provider>
