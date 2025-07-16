@@ -1,9 +1,11 @@
-import React from "react";
+import React, { useContext } from "react";
 import { Layout } from "./common/Layout";
 import { Link } from "react-router-dom";
 import ProductImg from "../assets/images/Mens/six.jpg";
+import { CartContext } from "./context/Cart";
 
 function Cart() {
+  const { cart, grandTotal, shipping, subtotal } = useContext(CartContext)
     return (
         <Layout>
             <div className="container pb-5 ">
@@ -27,22 +29,23 @@ function Cart() {
                         <h2 className="border-bottom pb-3">Cart</h2>
                         <table className="table">
                             <tbody>
-                                <tr>
+                              { cart && cart.map( item => (
+                                 <tr key={item.id}>
                                     <td width={100}>
                                         <img
-                                            src={ProductImg}
+                                            src={item.image_url}
                                             alt=""
                                             width={80}
                                         />
                                     </td>
                                     <td width={600}>
-                                        <h4>Dummy Product Title</h4>
+                                        <h4>{item.title}</h4>
                                         <div className="d-flex align-items-center pt-3">
-                                            <span>$10</span>
+                                            <span>{item.price}</span>
                                             <div className="ps-3">
-                                                <button className="btn btn-size">
-                                                    S
-                                                </button>
+                                              {item.size && <button className="btn btn-size">
+                                                    {item.size}
+                                                </button>}
                                             </div>
                                         </div>
                                     </td>
@@ -50,7 +53,7 @@ function Cart() {
                                         <input
                                             type="number"
                                             className="form-control"
-                                            value={1}
+                                            value={item.quantity}
                                             style={{ width: "100px " }}
                                         />
                                     </td>
@@ -67,6 +70,8 @@ function Cart() {
                                         </svg>
                                     </td>
                                 </tr>
+                              ))}
+                                
                             </tbody>
                         </table>
                     </div>
@@ -76,15 +81,15 @@ function Cart() {
                     <div className="col-md-3">
                         <div className="d-flex justify-content-between border-bottom pb-2">
                             <div>Subtotal</div>
-                            <div>$20</div>
+                            <div>${subtotal()}</div>
                         </div>
                         <div className="d-flex justify-content-between border-bottom py-2">
                             <div>Shipping</div>
-                            <div>$5</div>
+                            <div>${shipping()}</div>
                         </div>
                         <div className="d-flex justify-content-between border-bottom py-2">
                             <div>Grand Total</div>
-                            <div>$25</div>
+                            <div>${subtotal()}</div>
                         </div>
                         <div className="d-flex justify-content-end py-3">
                             <button className="btn btn-primary">

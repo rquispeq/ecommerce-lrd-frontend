@@ -10,17 +10,35 @@ import "swiper/css/thumbs";
 import ProductImgOne from "../assets/images/Mens/five.jpg";
 import ProductImgTwo from "../assets/images/Mens/six.jpg";
 import ProductImgThree from "../assets/images/Mens/seven.jpg";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Rating } from "react-simple-star-rating";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import { apiUrl } from "./common/http";
+import { CartContext } from "./context/Cart";
+import { toast } from "react-toastify";
 
 function Product() {
-    const [thumbsSwiper, setThumbsSwiper] = useState(null);
+    const [thumbsSwiper, setThumbsSwiper] = useState(null)
     const [rating, ] = useState(4.5);
     const [product, setProduct] = useState([])
     const params = useParams()
+    const { addToCart } = useContext(CartContext)
+    const [sizeSelected, setSizeSelected] = useState(null)
+
+    const handleAddToCart = () => {
+      if (product.product_sizes.length > 0){
+        
+        if (sizeSelected == null) {
+          toast.error("Please select a size")
+          return
+        }
+      }
+
+      addToCart(product, sizeSelected)
+      toast.success("Product added to cart")
+
+    }
 
     const fetchProduct = async () => {
       const res =  await fetch(`${apiUrl}/get-product/${params.id}`);
@@ -150,8 +168,9 @@ function Product() {
                             <div className="sizes pt-2">
                               {product.product_sizes && product.product_sizes.map((product_size, index) => (
                                 <button
+                                    onClick={() => setSizeSelected(product_size.size.name)}
                                     key={index}
-                                    className="btn btn-size me-2"
+                                    className={`btn btn-size me-2 ${sizeSelected == product_size.size.name ? 'active' : ''}`}
                                 >
                                     {product_size.size.name}
                                 </button>
@@ -160,7 +179,7 @@ function Product() {
                         </div>
 
                         <div className="add-to-cart mt-4">
-                            <button className="btn btn-primary t ext-uppercase">
+                            <button onClick={() => handleAddToCart()}className="btn btn-primary t ext-uppercase">
                                 Add to cart
                             </button>
                         </div>
