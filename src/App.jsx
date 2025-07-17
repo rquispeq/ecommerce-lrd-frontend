@@ -20,6 +20,10 @@ import { default as EditBrand } from "./components/admin/brand/Edit"
 import { default as ShowProduct } from "./components/admin/product/Show"
 import { default as CreateProduct } from "./components/admin/product/Create"
 import { default as EditProduct } from "./components/admin/product/Edit"
+import Register from "./components/Register"
+import { default as LoginCustomer } from "./components/Login"
+import Profile from "./components/Profile"
+import RequireAuth from "./components/RequireAuth"
 
 function App() {
   return (
@@ -31,6 +35,16 @@ function App() {
           <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
+          <Route path="/account/register" element={<Register />} />
+          <Route path="/account/login" element={<LoginCustomer />} />
+          <Route
+            path="/account"
+            element={
+              <RequireAuth>
+                <Profile />
+              </RequireAuth>
+            }
+          />
           <Route path="/admin/login" element={<Login />} />
           <Route
             path="/admin/dashboard"
