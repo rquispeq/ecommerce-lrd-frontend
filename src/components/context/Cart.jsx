@@ -60,30 +60,38 @@ export const CartProvider = ({ children }) => {
 
   const updateCartItem = (itemId, newQty) => {
     let updatedCart = [...cart]
-    updatedCart = updatedCart.map( item => 
-      item.id == itemId? {...item, quantity: newQty}: item
+    updatedCart = updatedCart.map((item) =>
+      item.id == itemId ? { ...item, quantity: newQty } : item
     )
     setCart(updatedCart)
     localStorage.setItem("cart", JSON.stringify(updatedCart))
   }
 
   const deleteCartItem = (itemId) => {
-    const newCart = cart.filter( item => item.id != itemId)
+    const newCart = cart.filter((item) => item.id != itemId)
     setCart(newCart)
     localStorage.setItem("cart", JSON.stringify(newCart))
   }
 
   const getQty = () => {
     let qty = 0
-    cart.map(item => 
-      qty+=parseInt(item.quantity)
-    )
+    cart.map((item) => (qty += parseInt(item.quantity)))
     return qty
   }
 
   return (
     <CartContext.Provider
-      value={{ cart, setCart, addToCart, grandTotal, shipping, subtotal,updateCartItem,deleteCartItem,getQty }}
+      value={{
+        cart,
+        setCart,
+        addToCart,
+        grandTotal,
+        shipping,
+        subtotal,
+        updateCartItem,
+        deleteCartItem,
+        getQty,
+      }}
     >
       {children}
     </CartContext.Provider>

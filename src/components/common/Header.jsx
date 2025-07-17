@@ -7,7 +7,7 @@ import { apiUrl } from "./http"
 import { CartContext } from "../context/Cart"
 export function Header() {
   const [categories, setCategories] = useState([])
-  const {getQty} = useContext(CartContext)
+  const { getQty } = useContext(CartContext)
   const fetchCategories = async () => {
     const response = await fetch(`${apiUrl}/get-categories`, {
       method: "GET",
