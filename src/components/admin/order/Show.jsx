@@ -16,9 +16,7 @@ function Show() {
   const {
     register,
     handleSubmit,
-    reset,
-    setError,
-    formState: { errors },
+    reset
   } = useForm({
     defaultValues: async () => {
       order
