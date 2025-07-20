@@ -4,12 +4,12 @@ import { Link, useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
 import { apiUrl } from "./common/http"
 import { AuthContext } from "./context/Auth"
+import { toast } from "react-toastify"
 function Login() {
   const { login } = useContext(AuthContext)
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm()
 
@@ -33,12 +33,9 @@ function Login() {
 
       localStorage.setItem("userInfo", JSON.stringify(userInfo))
       login(userInfo)
-      navigate("/account/dashboard")
+      navigate("/account")
     } else {
-      const formErrors = result.errors
-      Object.keys(formErrors).forEach((field) => {
-        setError(field, { message: formErrors[field][0] })
-      })
+      toast.error(result.message)
     }
   }
   return (

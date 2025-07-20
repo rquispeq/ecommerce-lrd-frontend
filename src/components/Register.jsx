@@ -17,7 +17,7 @@ function Register() {
   const navigate = useNavigate()
 
   const onSubmit = async (data) => {
-    const res = await fetch(`${apiUrl}/login`, {
+    const res = await fetch(`${apiUrl}/register`, {
       method: "POST",
       headers: {
         "Content-type": "application/json",
@@ -25,13 +25,13 @@ function Register() {
       body: JSON.stringify(data),
     })
     const result = await res.json()
-    if (res.status == 200) {
+    if (res.ok) {
       toast.success(result.message)
       navigate("/account/login")
     } else {
       const formErrors = result.errors
-      Object.keys(formErrors).forEach( field => {
-        setError(field, { message: formErrors[field][0]})
+      Object.keys(formErrors).forEach((field) => {
+        setError(field, { message: formErrors[field][0] })
       })
     }
   }
@@ -100,7 +100,8 @@ function Register() {
                   Register
                 </button>
                 <div className="d-flex justify-content-center pt-4 pb-2">
-                  Aready have an account? &nbsp;<Link to={"/account/login"}>Login</Link>
+                  Aready have an account? &nbsp;
+                  <Link to={"/account/login"}>Login</Link>
                 </div>
               </div>
             </div>
