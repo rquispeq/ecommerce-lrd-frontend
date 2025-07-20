@@ -27,6 +27,8 @@ import RequireAuth from "./components/RequireAuth"
 import Confirmation from "./components/Confirmation"
 import ShowOrders from "./components/admin/order/ShowOrders"
 import { default as ShowOrder } from "./components/admin/order/Show"
+import MyOrders from "./components/front/MyOrders"
+import OrderDetail from "./components/front/OrderDetail"
 
 function App() {
   return (
@@ -37,6 +39,7 @@ function App() {
           <Route path="/shop" element={<Shop />} />
           <Route path="/product/:id" element={<Product />} />
           <Route path="/cart" element={<Cart />} />
+          {/* User */}
           <Route
             path="/checkout"
             element={
@@ -53,6 +56,14 @@ function App() {
               </RequireAuth>
             }
           />
+          <Route
+            path="/order/details/:id"
+            element={
+              <RequireAuth>
+                <OrderDetail />
+              </RequireAuth>
+            }
+          />
           <Route path="/account/register" element={<Register />} />
           <Route path="/account/login" element={<LoginCustomer />} />
           <Route
@@ -63,6 +74,17 @@ function App() {
               </RequireAuth>
             }
           />
+          <Route
+            path="/account/orders"
+            element={
+              <RequireAuth>
+                <MyOrders />
+              </RequireAuth>
+            }
+          />
+          {/* End User */}
+
+          {/* Admin */}
           <Route path="/admin/login" element={<Login />} />
           <Route
             path="/admin/dashboard"
@@ -167,6 +189,7 @@ function App() {
               </AdminRequireAuth>
             }
           />
+          {/* End Admins */}
         </Routes>
       </BrowserRouter>
       <ToastContainer />

@@ -13,11 +13,7 @@ function Show() {
   const [loader, setLoader] = useState(false)
   const params = useParams()
 
-  const {
-    register,
-    handleSubmit,
-    reset
-  } = useForm({
+  const { register, handleSubmit, reset } = useForm({
     defaultValues: async () => {
       order
     },
@@ -100,6 +96,18 @@ function Show() {
                   <div className="row">
                     <div className="col-md-4">
                       <h3>Order ID: {order.id}</h3>
+                      {order.status == "pending" && (
+                        <span className="badge bg-warning"> Pending </span>
+                      )}
+                      {order.status == "shipped" && (
+                        <span className="badge bg-warning"> Shipped </span>
+                      )}
+                      {order.status == "delivered" && (
+                        <span className="badge bg-success"> Delivered </span>
+                      )}
+                      {order.status == "cancelled" && (
+                        <span className="badge bg-danger"> Cancelled </span>
+                      )}
                     </div>
                     <div className="col-md-4">
                       <div className="text-secondary">Date</div>
@@ -230,7 +238,7 @@ function Show() {
                     </select>
                   </div>
                   <button type="submit" className="btn btn-primary">
-                    Submit
+                    Update
                   </button>
                 </form>
               </div>

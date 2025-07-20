@@ -11,7 +11,7 @@ function UserSidebar() {
             <a href="">Account</a>
           </li>
           <li>
-            <Link to="/admin/categories">Orders</Link>
+            <Link to="/account/orders">Orders</Link>
           </li>
           <li>
             <Link to="/admin/brands">Change Password</Link>
