@@ -1,4 +1,4 @@
-import { useContext, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { Layout } from "./common/Layout"
 import { Link, useNavigate } from "react-router-dom"
 import ProductImg from "../assets/images/Mens/six.jpg"
@@ -9,12 +9,13 @@ import { toast } from "react-toastify"
 
 function Checkout() {
   const [paymentMethod, setPaymentMethod] = useState("cod")
-  const { cart, grandTotal, subtotal, shipping, setCart } =
-    useContext(CartContext)
+  const [shippingCharge, setShippingCharge] = useState(0)
+  const { cart, subtotal, setCart, getQty } = useContext(CartContext)
   const navigate = useNavigate()
   const handlePaymentMethod = (e) => {
     setPaymentMethod(e.target.value)
   }
+
   const {
     register,
     handleSubmit,
@@ -30,14 +31,15 @@ function Checkout() {
   const saveOrder = async (formData, paymentStatus) => {
     const newFormData = {
       ...formData,
-      grand_total: grandTotal(),
+      grand_total: subtotal() + shippingCharge,
       subtotal: subtotal(),
-      shipping: shipping(),
+      shipping: shippingCharge,
       discount: 0,
       payment_status: paymentStatus,
       status: "pending",
       cart: cart,
     }
+
     const res = await fetch(`${apiUrl}/order`, {
       method: "POST",
       headers: {
@@ -60,6 +62,27 @@ function Checkout() {
       navigate(`/order/confirmation/${result.id}`)
     }
   }
+
+  const fetchShippingCharge = async () => {
+    const res = await fetch(`${apiUrl}/get-shipping`, {
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${userToken()}`,
+      },
+    })
+    const result = await res.json()
+    if (res.status == 200) {
+      setShippingCharge(result.data.shipping_charge * getQty())
+    } else {
+      toast.error("Something went wrong")
+    }
+  }
+
+  useEffect(() => {
+    fetchShippingCharge()
+  }, [])
 
   return (
     <Layout>
@@ -210,27 +233,29 @@ function Checkout() {
               <table className="table">
                 <tbody>
                   {cart &&
-                    cart.map((item) => (
-                      <tr key={`cart-${item.id}`}>
-                        <td width={100}>
-                          <img src={item.image_url} alt="" width={80} />
-                        </td>
-                        <td width={600}>
-                          <h4>{item.title}</h4>
-                          <div className="d-flex align-items-center pt-3">
-                            <span>${item.price}</span>
-                            <div className="ps-3">
-                              {item.size && (
-                                <button className="btn btn-size">
-                                  {item.size}
-                                </button>
-                              )}
+                    cart.map((item) => {
+                      return (
+                        <tr key={`cart-${item.id}`}>
+                          <td width={100}>
+                            <img src={item.image_url} alt="" width={80} />
+                          </td>
+                          <td width={600}>
+                            <h4>{item.title}</h4>
+                            <div className="d-flex align-items-center pt-3">
+                              <span>${item.price}</span>
+                              <div className="ps-3">
+                                {item.size && (
+                                  <button className="btn btn-size">
+                                    {item.size}
+                                  </button>
+                                )}
+                              </div>
+                              <div className="ps-5">x{item.quantity}</div>
                             </div>
-                            <div className="ps-5">x{item.quantity}</div>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                        </tr>
+                      )
+                    })}
                 </tbody>
               </table>
               <div className="row justify-content-end">
@@ -241,11 +266,11 @@ function Checkout() {
                   </div>
                   <div className="d-flex justify-content-between border-bottom py-2">
                     <div>Shipping</div>
-                    <div>${shipping()}</div>
+                    <div>${shippingCharge}</div>
                   </div>
                   <div className="d-flex justify-content-between border-bottom py-2">
                     <div>Grand Total</div>
-                    <div>${grandTotal()}</div>
+                    <div>${subtotal() + shippingCharge}</div>
                   </div>
                 </div>
               </div>

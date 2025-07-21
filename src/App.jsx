@@ -29,6 +29,7 @@ import ShowOrders from "./components/admin/order/ShowOrders"
 import { default as ShowOrder } from "./components/admin/order/Show"
 import MyOrders from "./components/front/MyOrders"
 import OrderDetail from "./components/front/OrderDetail"
+import Shipping from "./components/admin/shipping/Shipping"
 
 function App() {
   return (
@@ -189,6 +190,16 @@ function App() {
               </AdminRequireAuth>
             }
           />
+
+          <Route
+            path="/admin/shipping"
+            element={
+              <AdminRequireAuth>
+                <Shipping />
+              </AdminRequireAuth>
+            }
+          />
+
           {/* End Admins */}
         </Routes>
       </BrowserRouter>

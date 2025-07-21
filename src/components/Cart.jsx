@@ -1,18 +1,16 @@
-import React, { useContext, useState } from "react"
+import React, { useContext, useEffect, useState } from "react"
 import { Layout } from "./common/Layout"
 import { Link } from "react-router-dom"
 import ProductImg from "../assets/images/Mens/six.jpg"
 import { CartContext } from "./context/Cart"
+import { apiUrl, userToken } from "./common/http"
+import { toast } from "react-toastify"
 
 function Cart() {
-  const {
-    cart,
-    grandTotal,
-    shipping,
-    subtotal,
-    updateCartItem,
-    deleteCartItem,
-  } = useContext(CartContext)
+  const [shippingCharge, setShippingCharge] = useState(0)
+  const [loading, setLoading] = useState(false)
+  const { cart, subtotal, updateCartItem, deleteCartItem, getQty } =
+    useContext(CartContext)
 
   const [qty, setQty] = useState({})
   const handleQty = (e, itemId) => {
@@ -20,6 +18,29 @@ function Cart() {
     setQty((prev) => ({ ...prev, [itemId]: newQty }))
     updateCartItem(itemId, newQty)
   }
+
+  const fetchShippingCharge = async () => {
+    setLoading(true)
+    const res = await fetch(`${apiUrl}/get-shipping`, {
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${userToken()}`,
+      },
+    })
+    const result = await res.json()
+    if (res.status == 200) {
+      setShippingCharge(result.data.shipping_charge * getQty())
+    } else {
+      toast.error("Something went wrong")
+    }
+    setLoading(false)
+  }
+
+  useEffect(() => {
+    fetchShippingCharge()
+  }, [])
 
   return (
     <Layout>
@@ -107,16 +128,18 @@ function Cart() {
               </div>
               <div className="d-flex justify-content-between border-bottom py-2">
                 <div>Shipping</div>
-                <div>${shipping()}</div>
+                <div>${shippingCharge}</div>
               </div>
               <div className="d-flex justify-content-between border-bottom py-2">
                 <div>Grand Total</div>
-                <div>${grandTotal()}</div>
+                <div>${subtotal() + shippingCharge}</div>
               </div>
               <div className="d-flex justify-content-end py-3">
-                <Link to="/checkout" className="btn btn-primary">
-                  {" "}
-                  Proceed To Checkout
+                <Link
+                  to="/checkout"
+                  className={`btn btn-primary ${loading ? "disabled" : ""}`}
+                >
+                  {!loading ? "Proceed To Checkout" : "Checking..."}
                 </Link>
               </div>
             </div>

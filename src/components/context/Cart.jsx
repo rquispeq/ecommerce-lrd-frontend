@@ -41,9 +41,7 @@ export const CartProvider = ({ children }) => {
     setCart(updateCart)
     localStorage.setItem("cart", JSON.stringify(updateCart))
   }
-  const shipping = () => {
-    return 0
-  }
+  const shipping = () => {}
 
   const subtotal = () => {
     let subtotal = 0
