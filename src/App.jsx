@@ -173,7 +173,9 @@ function App() {
               </AdminRequireAuth>
             }
           />
+          {/* End Product Routes */}
 
+          {/* Orders Routes */}
           <Route
             path="/admin/orders"
             element={
@@ -199,6 +201,7 @@ function App() {
               </AdminRequireAuth>
             }
           />
+          {/* End Orders Routes */}
 
           {/* End Admins */}
         </Routes>
