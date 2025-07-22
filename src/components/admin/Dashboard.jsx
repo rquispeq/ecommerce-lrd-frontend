@@ -4,6 +4,8 @@ import Sidebar from "../common/Sidebar"
 import { adminToken, apiUrl } from "../common/http"
 import { useEffect, useState } from "react"
 import { toast } from "react-toastify"
+import Loader from "../common/Loader"
+import { Spinner } from "react-bootstrap"
 
 function Dashboard() {
   const [products, setProducts] = useState(0)
@@ -11,16 +13,16 @@ function Dashboard() {
   const [users, setUsers] = useState(0)
   const fetchDashboard = async () => {
     const res = await fetch(`${apiUrl}/get-dashboard`, {
-          method: "GET",
-          headers: {
-            "Content-type": "application/json",
-            Accept: "application/json",
-            Authorization: `Bearer ${adminToken()}`,
-          },
-        })
+      method: "GET",
+      headers: {
+        "Content-type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${adminToken()}`,
+      },
+    })
     const result = await res.json()
 
-    if(res.ok){
+    if (res.ok) {
       setProducts(result.data.products)
       setOrders(result.data.orders)
       setUsers(result.data.users)
@@ -29,9 +31,9 @@ function Dashboard() {
     }
   }
 
-  useEffect( () => {
+  useEffect(() => {
     fetchDashboard()
-  },[])
+  }, [])
   return (
     <Layout>
       <div className="container">
@@ -47,7 +49,17 @@ function Dashboard() {
               <div className="col-md-4">
                 <div className="card shadow">
                   <div className="card-body">
-                    <h2>{users}</h2>
+                    {users ? (
+                      <h2>{users}</h2>
+                    ) : (
+                      <Spinner
+                        animation="border"
+                        role="status"
+                        className="d-block"
+                      >
+                        <span className="visually-hidden">Loading...</span>
+                      </Spinner>
+                    )}
                     <span>Users</span>
                   </div>
                   <div className="card-footer">
@@ -58,7 +70,17 @@ function Dashboard() {
               <div className="col-md-4">
                 <div className="card shadow">
                   <div className="card-body">
-                    <h2>{orders}</h2>
+                    {orders ? (
+                      <h2>{orders}</h2>
+                    ) : (
+                      <Spinner
+                        animation="border"
+                        role="status"
+                        className="d-block"
+                      >
+                        <span className="visually-hidden">Loading...</span>
+                      </Spinner>
+                    )}
                     <span>Orders</span>
                   </div>
                   <div className="card-footer">
@@ -69,7 +91,17 @@ function Dashboard() {
               <div className="col-md-4">
                 <div className="card shadow">
                   <div className="card-body">
-                    <h2>{products}</h2>
+                   {products ? (
+                      <h2>{products}</h2>
+                    ) : (
+                      <Spinner
+                        animation="border"
+                        role="status"
+                        className="d-block"
+                      >
+                        <span className="visually-hidden">Loading...</span>
+                      </Spinner>
+                    )}
                     <span>Products</span>
                   </div>
                   <div className="card-footer">
