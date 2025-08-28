@@ -17,7 +17,7 @@ function UserSidebar() {
             <Link to="/admin/brands">Change Password</Link>
           </li>
           <li>
-            <a href="" onClick={logout}>
+            <a href="#" onClick={logout}>
               Logout
             </a>
           </li>

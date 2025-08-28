@@ -8,7 +8,6 @@ import { CartProvider } from "./components/context/Cart.jsx"
 import { AuthProvider } from "./components/context/Auth.jsx"
 
 createRoot(document.getElementById("root")).render(
-  <StrictMode>
     <AdminAuthProvider>
       <AuthProvider>
         <CartProvider>
@@ -16,5 +15,4 @@ createRoot(document.getElementById("root")).render(
         </CartProvider>
       </AuthProvider>
     </AdminAuthProvider>
-  </StrictMode>
 )

@@ -1,66 +1,42 @@
 import { useContext, useEffect, useState } from "react"
 import { Layout } from "./common/Layout"
-import { Link, useNavigate } from "react-router-dom"
-import ProductImg from "../assets/images/Mens/six.jpg"
+import { Link } from "react-router-dom"
 import { CartContext } from "./context/Cart"
-import { useForm } from "react-hook-form"
 import { apiUrl, userToken } from "./common/http"
 import { toast } from "react-toastify"
+import { loadStripe } from "@stripe/stripe-js"
+import {
+  CheckoutProvider,
+} from "@stripe/react-stripe-js"
+import CheckoutForm from "./CheckoutForm"
+import { ENV } from "../config/env"
 
 function Checkout() {
-  const [paymentMethod, setPaymentMethod] = useState("cod")
   const [shippingCharge, setShippingCharge] = useState(0)
-  const { cart, subtotal, setCart, getQty } = useContext(CartContext)
-  const navigate = useNavigate()
-  const handlePaymentMethod = (e) => {
-    setPaymentMethod(e.target.value)
-  }
+  const [order, setOrder] = useState(null)
+  const { cart, subtotal, getQty } = useContext(CartContext)
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm()
+  const stripePromise = loadStripe(ENV.STRIPE_PUBLIC_KEY)
 
-  const processOrder = (data) => {
-    if (paymentMethod == "cod") {
-      saveOrder(data, "not paid")
+  const fetchClientSecret = async () => {
+    console.log("order sent to checkout session", order)
+    const data = {
+      order_id: order
     }
-  }
-
-  const saveOrder = async (formData, paymentStatus) => {
-    const newFormData = {
-      ...formData,
-      grand_total: subtotal() + shippingCharge,
-      subtotal: subtotal(),
-      shipping: shippingCharge,
-      discount: 0,
-      payment_status: paymentStatus,
-      status: "pending",
-      cart: cart,
-    }
-
-    const res = await fetch(`${apiUrl}/order`, {
+    return await fetch(`${apiUrl}/create-stripe-checkout-session`, {
       method: "POST",
       headers: {
-        "Content-type": "application/json",
         Accept: "application/json",
+        "Content-type": "application/json",
         Authorization: `Bearer ${userToken()}`,
       },
-      body: JSON.stringify(newFormData),
+      body: JSON.stringify(data)
     })
-
-    const result = await res.json()
-
-    if (!res.status == 201) {
-      console.log("error al crear la order", result)
-      toast.error("Ocurrió un error")
-    } else {
-      toast.success(result.message)
-      localStorage.removeItem("cart")
-      setCart([])
-      navigate(`/order/confirmation/${result.id}`)
-    }
+      .then((response) => response.json())
+      .then((json) => {
+        console.log(json.client_secret)
+        return json.client_secret
+      })
   }
 
   const fetchShippingCharge = async () => {
@@ -80,241 +56,73 @@ function Checkout() {
     }
   }
 
+  const saveOrder = async () => {
+      const newFormData = {
+        grand_total: subtotal() + shippingCharge,
+        subtotal: subtotal(),
+        shipping: shippingCharge,
+        discount: 0,
+        payment_status: 'not paid',
+        status: "pending",
+        cart: cart,
+        payment_method:"cod",
+        name: 'Unnamed',
+        email: "No value",
+        mobile: "No value",
+        address: "No value",
+        city: "No value",
+        state: "No value",
+        zip: "No value"
+      }
+  
+      const res = await fetch(`${apiUrl}/order`, {
+        method: "POST",
+        headers: {
+          "Content-type": "application/json",
+          Accept: "application/json",
+          Authorization: `Bearer ${userToken()}`,
+        },
+        body: JSON.stringify(newFormData),
+      })
+  
+      const result = await res.json()
+  
+      if (res.status != 201) {
+        console.log("error al crear la order", result)
+      } else {
+        setOrder(result.id)
+        // localStorage.removeItem("cart")
+        // setCart([])
+      }
+    }
+
   useEffect(() => {
     fetchShippingCharge()
+    saveOrder()
   }, [])
 
   return (
-    <Layout>
-      <div className="container">
-        <div className="row">
-          <div className="col-md-12">
-            <nav aria-label="breadcrumb" className="py-4">
-              <ol className="breadcrumb">
-                <li className="breadcrumb-item">
-                  <Link to="/">Home</Link>
-                </li>
-                <li className="breadcrumb-item active" aria-current>
-                  Checkout
-                </li>
-              </ol>
-            </nav>
+    order && <CheckoutProvider stripe={stripePromise} options={{ fetchClientSecret }}>
+      <Layout>
+        <div className="container">
+          <div className="row">
+            <div className="col-md-12">
+              <nav aria-label="breadcrumb" className="py-4">
+                <ol className="breadcrumb">
+                  <li className="breadcrumb-item">
+                    <Link to="/">Home</Link>
+                  </li>
+                  <li className="breadcrumb-item active" aria-current>
+                    Checkout
+                  </li>
+                </ol>
+              </nav>
+            </div>
           </div>
+          <CheckoutForm orderId={order} />
         </div>
-        <form action="" onSubmit={handleSubmit(processOrder)}>
-          <div className="row pb-5">
-            <div className="col-md-7">
-              <h3 className="border-bottom bp-3">
-                <strong>Billing Details</strong>
-              </h3>
-              <div className="row pt-3">
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("name", {
-                        required: "The name field is required",
-                      })}
-                      type="text"
-                      className={`form-control ${errors.name && "is-invalid"}`}
-                      placeholder="Name"
-                    />
-                    {errors.name && (
-                      <p className="invalid-feedback">{errors.name.message}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("email", {
-                        required: "The email field is required",
-                        pattern: {
-                          value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                          message: "Invalid email address",
-                        },
-                      })}
-                      type="text"
-                      className={`form-control ${errors.email && "is-invalid"}`}
-                      placeholder="Email"
-                    />
-                    {errors.email && (
-                      <p className="invalid-feedback">{errors.email.message}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-12">
-                  <div className="mb-3">
-                    <textarea
-                      {...register("address", {
-                        required: "The address field is required",
-                      })}
-                      placeholder="Address"
-                      className={`form-control ${
-                        errors.address && "is-invalid"
-                      }`}
-                      id=""
-                      rows={3}
-                    ></textarea>
-                    {errors.address && (
-                      <p className="invalid-feedback">
-                        {errors.address.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("city", {
-                        required: "The city field is required",
-                      })}
-                      type="text"
-                      className={`form-control ${errors.city && "is-invalid"}`}
-                      placeholder="City"
-                    />
-                    {errors.city && (
-                      <p className="invalid-feedback">{errors.city.message}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("state", {
-                        required: "The state field is required",
-                      })}
-                      type="text"
-                      className={`form-control ${errors.state && "is-invalid"}`}
-                      placeholder="State"
-                    />
-                    {errors.state && (
-                      <p className="invalid-feedback">{errors.state.message}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("zip", {
-                        required: "The zip field is required",
-                      })}
-                      type="text"
-                      className={`form-control ${errors.zip && "is-invalid"}`}
-                      placeholder="Zip"
-                    />
-                    {errors.zip && (
-                      <p className="invalid-feedback">{errors.zip.message}</p>
-                    )}
-                  </div>
-                </div>
-                <div className="col-md-6">
-                  <div className="mb-3">
-                    <input
-                      {...register("mobile", {
-                        required: "The mobile field is required",
-                      })}
-                      type="text"
-                      className={`form-control ${
-                        errors.mobile && "is-invalid"
-                      }`}
-                      placeholder="Phone"
-                    />
-                    {errors.mobile && (
-                      <p className="invalid-feedback">
-                        {errors.mobile.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="col-md-5">
-              <h3 className="border-bottom pb-3"></h3>
-              <table className="table">
-                <tbody>
-                  {cart &&
-                    cart.map((item) => {
-                      return (
-                        <tr key={`cart-${item.id}`}>
-                          <td width={100}>
-                            <img src={item.image_url} alt="" width={80} />
-                          </td>
-                          <td width={600}>
-                            <h4>{item.title}</h4>
-                            <div className="d-flex align-items-center pt-3">
-                              <span>${item.price}</span>
-                              <div className="ps-3">
-                                {item.size && (
-                                  <button className="btn btn-size">
-                                    {item.size}
-                                  </button>
-                                )}
-                              </div>
-                              <div className="ps-5">x{item.quantity}</div>
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                </tbody>
-              </table>
-              <div className="row justify-content-end">
-                <div className="col-md-12">
-                  <div className="d-flex justify-content-between border-bottom pb-2">
-                    <div>Subtotal</div>
-                    <div>${subtotal()}</div>
-                  </div>
-                  <div className="d-flex justify-content-between border-bottom py-2">
-                    <div>Shipping</div>
-                    <div>${shippingCharge}</div>
-                  </div>
-                  <div className="d-flex justify-content-between border-bottom py-2">
-                    <div>Grand Total</div>
-                    <div>${subtotal() + shippingCharge}</div>
-                  </div>
-                </div>
-              </div>
-              <h3 className="border-bottom pb-3 pt-4">
-                <strong>Payment Method</strong>
-              </h3>
-
-              <div>
-                <input
-                  onClick={handlePaymentMethod}
-                  type="radio"
-                  defaultChecked={paymentMethod == "stripe"}
-                  value={"stripe"}
-                  name="payment_method"
-                  id="stripe"
-                />
-                <label htmlFor="stripe" className="form-label ps-2">
-                  Stripe
-                </label>
-
-                <input
-                  onClick={handlePaymentMethod}
-                  type="radio"
-                  defaultChecked={paymentMethod == "cod"}
-                  value={"cod"}
-                  className="ms-3"
-                  name="payment_method"
-                  id="cod"
-                />
-                <label htmlFor="cod" className="form-label ps-2">
-                  COD
-                </label>
-              </div>
-
-              <div className="d-flex justify-content-end py-3">
-                <button type="submit" className="btn btn-primary">
-                  Pay Now
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-    </Layout>
+      </Layout>
+    </CheckoutProvider>
   )
 }
 
