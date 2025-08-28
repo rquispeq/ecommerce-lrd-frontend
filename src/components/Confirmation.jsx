@@ -50,7 +50,6 @@ function Confirmation() {
       }
     )
     const resultStripe = await responseStripe.json()
-    console.log("actualizando order con los datos de stripe")
     setOrder(resultStripe.order)
   }
 

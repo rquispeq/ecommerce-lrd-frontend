@@ -91,8 +91,7 @@ function Checkout() {
         console.log("error al crear la order", result)
       } else {
         setOrder(result.id)
-        // localStorage.removeItem("cart")
-        // setCart([])
+        
       }
     }
 

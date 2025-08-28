@@ -14,7 +14,7 @@ function CheckoutForm({orderId}) {
   const checkout = useCheckout()
   const [paymentMethod, setPaymentMethod] = useState("cod")
   const [shippingCharge, setShippingCharge] = useState(0)
-  const { cart, subtotal, getQty } = useContext(CartContext)
+  const { cart, subtotal, setCart, getQty } = useContext(CartContext)
   const navigate = useNavigate()
   const handlePaymentMethod = (e) => {
     setPaymentMethod(e.target.value)
@@ -79,8 +79,8 @@ function CheckoutForm({orderId}) {
       toast.error(result.message)
     } else {
       toast.success(result.message)
-      // localStorage.removeItem("cart")
-      // setCart([])
+      localStorage.removeItem("cart")
+      setCart([])
       if (paymentMethod == "cod"){
         navigate(`/order/confirmation/${result.id}`)
       }
