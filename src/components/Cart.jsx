@@ -5,9 +5,10 @@ import ProductImg from "../assets/images/Mens/six.jpg"
 import { CartContext } from "./context/Cart"
 import { apiUrl, userToken } from "./common/http"
 import { toast } from "react-toastify"
+import Loader from "./common/Loader"
 
 function Cart() {
-  const [shippingCharge, setShippingCharge] = useState(0)
+  const [shippingCharge, setShippingCharge] = useState(-1)
   const [loading, setLoading] = useState(false)
   const { cart, subtotal, updateCartItem, deleteCartItem, getQty } =
     useContext(CartContext)
@@ -122,26 +123,32 @@ function Cart() {
         {cart.length > 0 && (
           <div className="row justify-content-end">
             <div className="col-md-3">
-              <div className="d-flex justify-content-between border-bottom pb-2">
-                <div>Subtotal</div>
-                <div>${subtotal()}</div>
-              </div>
-              <div className="d-flex justify-content-between border-bottom py-2">
-                <div>Shipping</div>
-                <div>${shippingCharge}</div>
-              </div>
-              <div className="d-flex justify-content-between border-bottom py-2">
-                <div>Grand Total</div>
-                <div>${subtotal() + shippingCharge}</div>
-              </div>
-              <div className="d-flex justify-content-end py-3">
-                <Link
-                  to="/checkout"
-                  className={`btn btn-primary ${loading ? "disabled" : ""}`}
-                >
-                  {!loading ? "Proceed To Checkout" : "Checking..."}
-                </Link>
-              </div>
+              {shippingCharge > -1 ? ( // -1 because shipping charge could be free (0)
+                <>
+                  <div className="d-flex justify-content-between border-bottom pb-2">
+                    <div>Subtotal</div>
+                    <div>${subtotal()}</div>
+                  </div>
+                  <div className="d-flex justify-content-between border-bottom py-2">
+                    <div>Shipping</div>
+                    <div>${shippingCharge}</div>
+                  </div>
+                  <div className="d-flex justify-content-between border-bottom py-2">
+                    <div>Grand Total</div>
+                    <div>${subtotal() + shippingCharge}</div>
+                  </div>
+                  <div className="d-flex justify-content-end py-3">
+                    <Link
+                      to="/checkout"
+                      className={`btn btn-primary ${loading ? "disabled" : ""}`}
+                    >
+                      {!loading ? "Proceed To Checkout" : "Checking..."}
+                    </Link>
+                  </div>
+                </>
+              ) : (
+                <Loader />
+              )}
             </div>
           </div>
         )}

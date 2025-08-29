@@ -14,7 +14,8 @@ function CheckoutForm({orderId}) {
   const checkout = useCheckout()
   const [paymentMethod, setPaymentMethod] = useState("cod")
   const [shippingCharge, setShippingCharge] = useState(0)
-  const { cart, subtotal, setCart, getQty } = useContext(CartContext)
+  const {cart, subtotal, setCart, getQty } = useContext(CartContext)
+  const [loadingPay, setLoadingPay] = useState(false)
   const navigate = useNavigate()
   const handlePaymentMethod = (e) => {
     setPaymentMethod(e.target.value)
@@ -27,6 +28,7 @@ function CheckoutForm({orderId}) {
   } = useForm()
 
   const submitPay = async (data,event) => {
+    setLoadingPay(true)
     // We don't want to let default form submission happen here,
     // which would refresh the page.
     console.log('submitPay')
@@ -36,6 +38,7 @@ function CheckoutForm({orderId}) {
       event.preventDefault()
       await updateOrder(data, "not paid")
       const result = await checkout.confirm({ email: "ronymquispe@gmail.com" })
+      setLoadingPay(false)
       if (result.type === "error") {
         // Show error to your customer (for example, payment details incomplete)
         console.log("ERROR luego de submit", result.error.message)
@@ -307,8 +310,8 @@ function CheckoutForm({orderId}) {
           {paymentMethod == "stripe" && <PaymentElement />}
 
           <div className="d-flex justify-content-end py-3">
-            <button type="submit" className="btn btn-primary">
-              Pay Now
+            <button type="submit" className={`btn btn-primary ${loadingPay && 'disabled'}`}>
+              {loadingPay ? "Paying..." : "Pay Now"}
             </button>
           </div>
         </div>

@@ -5,11 +5,10 @@ import { CartContext } from "./context/Cart"
 import { apiUrl, userToken } from "./common/http"
 import { toast } from "react-toastify"
 import { loadStripe } from "@stripe/stripe-js"
-import {
-  CheckoutProvider,
-} from "@stripe/react-stripe-js"
+import { CheckoutProvider } from "@stripe/react-stripe-js"
 import CheckoutForm from "./CheckoutForm"
 import { ENV } from "../config/env"
+import Loader from "./common/Loader"
 
 function Checkout() {
   const [shippingCharge, setShippingCharge] = useState(0)
@@ -21,7 +20,7 @@ function Checkout() {
   const fetchClientSecret = async () => {
     console.log("order sent to checkout session", order)
     const data = {
-      order_id: order
+      order_id: order,
     }
     return await fetch(`${apiUrl}/create-stripe-checkout-session`, {
       method: "POST",
@@ -30,7 +29,7 @@ function Checkout() {
         "Content-type": "application/json",
         Authorization: `Bearer ${userToken()}`,
       },
-      body: JSON.stringify(data)
+      body: JSON.stringify(data),
     })
       .then((response) => response.json())
       .then((json) => {
@@ -57,43 +56,42 @@ function Checkout() {
   }
 
   const saveOrder = async () => {
-      const newFormData = {
-        grand_total: subtotal() + shippingCharge,
-        subtotal: subtotal(),
-        shipping: shippingCharge,
-        discount: 0,
-        payment_status: 'not paid',
-        status: "pending",
-        cart: cart,
-        payment_method:"cod",
-        name: 'Unnamed',
-        email: "No value",
-        mobile: "No value",
-        address: "No value",
-        city: "No value",
-        state: "No value",
-        zip: "No value"
-      }
-  
-      const res = await fetch(`${apiUrl}/order`, {
-        method: "POST",
-        headers: {
-          "Content-type": "application/json",
-          Accept: "application/json",
-          Authorization: `Bearer ${userToken()}`,
-        },
-        body: JSON.stringify(newFormData),
-      })
-  
-      const result = await res.json()
-  
-      if (res.status != 201) {
-        console.log("error al crear la order", result)
-      } else {
-        setOrder(result.id)
-        
-      }
+    const newFormData = {
+      grand_total: subtotal() + shippingCharge,
+      subtotal: subtotal(),
+      shipping: shippingCharge,
+      discount: 0,
+      payment_status: "not paid",
+      status: "pending",
+      cart: cart,
+      payment_method: "cod",
+      name: "Unnamed",
+      email: "No value",
+      mobile: "No value",
+      address: "No value",
+      city: "No value",
+      state: "No value",
+      zip: "No value",
     }
+
+    const res = await fetch(`${apiUrl}/order`, {
+      method: "POST",
+      headers: {
+        "Content-type": "application/json",
+        Accept: "application/json",
+        Authorization: `Bearer ${userToken()}`,
+      },
+      body: JSON.stringify(newFormData),
+    })
+
+    const result = await res.json()
+
+    if (res.status != 201) {
+      console.log("error al crear la order", result)
+    } else {
+      setOrder(result.id)
+    }
+  }
 
   useEffect(() => {
     fetchShippingCharge()
@@ -101,27 +99,30 @@ function Checkout() {
   }, [])
 
   return (
-    order && <CheckoutProvider stripe={stripePromise} options={{ fetchClientSecret }}>
-      <Layout>
-        <div className="container">
-          <div className="row">
-            <div className="col-md-12">
-              <nav aria-label="breadcrumb" className="py-4">
-                <ol className="breadcrumb">
-                  <li className="breadcrumb-item">
-                    <Link to="/">Home</Link>
-                  </li>
-                  <li className="breadcrumb-item active" aria-current>
-                    Checkout
-                  </li>
-                </ol>
-              </nav>
-            </div>
+    <Layout>
+      <div className="container">
+        <div className="row">
+          <div className="col-md-12">
+            <nav aria-label="breadcrumb" className="py-4">
+              <ol className="breadcrumb">
+                <li className="breadcrumb-item">
+                  <Link to="/">Home</Link>
+                </li>
+                <li className="breadcrumb-item active" aria-current>
+                  Checkout
+                </li>
+              </ol>
+            </nav>
           </div>
-          <CheckoutForm orderId={order} />
         </div>
-      </Layout>
-    </CheckoutProvider>
+        {order && <CheckoutProvider
+          stripe={stripePromise}
+          options={{fetchClientSecret,}}
+        >
+          <CheckoutForm orderId={order} />
+        </CheckoutProvider>}
+      </div>
+    </Layout>
   )
 }
 
