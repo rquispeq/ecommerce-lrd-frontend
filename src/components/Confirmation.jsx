@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from "react"
+import React, { useContext, useEffect, useState } from "react"
 import { Layout } from "./common/Layout"
 import Sidebar from "./common/Sidebar"
 import { Link, useParams, useSearchParams } from "react-router-dom"
 import { apiUrl, userToken } from "./common/http"
 import { toast } from "react-toastify"
+import { CartContext } from "./context/Cart"
 function Confirmation() {
   const params = useParams()
   const [searchParams] = useSearchParams()
   const [order, setOrder] = useState(null)
   const [loading, setLoading] = useState(true)
+  const {setCart} = useContext(CartContext)
   const fetchOrder = async () => {
     const idOrder = params.id
     const res = await fetch(`${apiUrl}/order/${idOrder}`, {
@@ -55,6 +57,8 @@ function Confirmation() {
 
 
   useEffect(() => {
+    localStorage.removeItem("cart")
+    setCart([])
     fetchOrder()
   }, [])
   return (
@@ -178,9 +182,9 @@ function Confirmation() {
                     </table>
                   </div>
                   <div className="text-center">
-                    <button className="btn btn-primary">
+                    <Link className="btn btn-primary" to={`/order/details/${order.id}`}>
                       View Order Details
-                    </button>
+                    </Link>
                     <Link to={"/"} className="btn btn-outline-secondary ms-2">
                       Continue Shopping
                     </Link>

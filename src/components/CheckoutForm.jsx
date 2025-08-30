@@ -9,16 +9,19 @@ import { toast } from "react-toastify"
 import { CartContext } from "./context/Cart"
 import { useNavigate } from "react-router-dom"
 import { useForm } from "react-hook-form"
+import { Alert } from "react-bootstrap"
 
 function CheckoutForm({orderId}) {
   const checkout = useCheckout()
   const [paymentMethod, setPaymentMethod] = useState("cod")
   const [shippingCharge, setShippingCharge] = useState(0)
-  const {cart, subtotal, setCart, getQty } = useContext(CartContext)
+  const {cart, subtotal, getQty } = useContext(CartContext)
   const [loadingPay, setLoadingPay] = useState(false)
+  const [errorStripeTransaction, setErrorStripeTransaction] = useState(false)
   const navigate = useNavigate()
   const handlePaymentMethod = (e) => {
     setPaymentMethod(e.target.value)
+    setErrorStripeTransaction(false)
   }
 
   const {
@@ -29,6 +32,7 @@ function CheckoutForm({orderId}) {
 
   const submitPay = async (data,event) => {
     setLoadingPay(true)
+    setErrorStripeTransaction(false)
     // We don't want to let default form submission happen here,
     // which would refresh the page.
     console.log('submitPay')
@@ -42,7 +46,8 @@ function CheckoutForm({orderId}) {
       if (result.type === "error") {
         // Show error to your customer (for example, payment details incomplete)
         console.log("ERROR luego de submit", result.error.message)
-        toast.error("Ocurrió un problema.")
+        // toast.error("Ocurrió un problema.")
+        setErrorStripeTransaction(true)
       } else {
         console.log("NO ERROR", result)
         // Your customer will be redirected to your `return_url`. For some payment
@@ -81,9 +86,7 @@ function CheckoutForm({orderId}) {
       console.log("error al crear la order", result)
       toast.error(result.message)
     } else {
-      toast.success(result.message)
-      localStorage.removeItem("cart")
-      setCart([])
+      // toast.success(result.message)
       if (paymentMethod == "cod"){
         navigate(`/order/confirmation/${result.id}`)
       }
@@ -280,7 +283,6 @@ function CheckoutForm({orderId}) {
           <h3 className="border-bottom pb-3 pt-4">
             <strong>Payment Method</strong>
           </h3>
-
           <div>
             <input
               onClick={handlePaymentMethod}
@@ -307,6 +309,7 @@ function CheckoutForm({orderId}) {
               COD
             </label>
           </div>
+          { errorStripeTransaction && <Alert variant="danger">Error with transaction.</Alert>}
           {paymentMethod == "stripe" && <PaymentElement />}
 
           <div className="d-flex justify-content-end py-3">
