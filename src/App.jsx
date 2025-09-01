@@ -31,6 +31,7 @@ import MyOrders from "./components/front/MyOrders"
 import OrderDetail from "./components/front/OrderDetail"
 import Shipping from "./components/admin/shipping/Shipping"
 import { default as ShowUser } from "./components/admin/users/Show"
+import ChangePassword from "./components/ChangePassword"
 
 function App() {
   return (
@@ -84,6 +85,14 @@ function App() {
               </RequireAuth>
             }
           />
+          <Route
+            path="/account/change_password"
+            element={
+              <RequireAuth>
+                <ChangePassword/>
+              </RequireAuth>
+            }
+          />
           {/* End User */}
 
           {/* Admin */}
@@ -93,6 +102,15 @@ function App() {
             element={
               <AdminRequireAuth>
                 <Dashboard />
+              </AdminRequireAuth>
+            }
+          />
+
+          <Route
+            path="/admin/change_password"
+            element={
+              <AdminRequireAuth>
+                <ChangePassword/>
               </AdminRequireAuth>
             }
           />
